@@ -8,7 +8,7 @@ use Syon\AuditSdk\Facades\Audit;
 beforeEach(fn () => Cache::flush());
 
 it('fetches the in-force notice for a collection point with a signed GET', function () {
-    Http::fake(['platform.test/notice/proj_123/newsletter_signup' => Http::response([
+    Http::fake(['platform.test/notice/env_123/newsletter_signup' => Http::response([
         'collection_point' => 'newsletter_signup', 'version' => 2,
         'summary' => 'We use your email for the newsletter.',
         'notice' => '<p>We use your email.</p>',
@@ -26,7 +26,7 @@ it('fetches the in-force notice for a collection point with a signed GET', funct
         $sig = hash_hmac('sha256', $request->header('X-Timestamp')[0].'.', 'test-secret-key');
 
         return $request->method() === 'GET'
-            && $request->url() === 'https://platform.test/notice/proj_123/newsletter_signup'
+            && $request->url() === 'https://platform.test/notice/env_123/newsletter_signup'
             && $request->body() === ''
             && $request->header('X-Signature')[0] === $sig;
     });
@@ -105,7 +105,7 @@ it('falls back to the last known copy when the platform is unreachable', functio
     Blade::render('<x-audit-notice point="newsletter_signup" />');
 
     // TTL expires, then the platform errors — the last known copy still renders.
-    Cache::forget('audit-sdk:notice:proj_123:newsletter_signup');
+    Cache::forget('audit-sdk:notice:env_123:newsletter_signup');
     Http::fake(['platform.test/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('down')]);
 
     $html = Blade::render('<x-audit-notice point="newsletter_signup" />');

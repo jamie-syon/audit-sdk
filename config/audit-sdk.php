@@ -8,23 +8,23 @@ return [
     |--------------------------------------------------------------------------
     |
     | The base URL of the audit-platform installation that will receive pushes,
-    | and the project this application reports for. Both are issued by the
-    | platform when a project is granted a push secret.
+    | and the environment (deployment) this application reports for. Both are
+    | issued by the platform when an environment is granted a push secret.
     |
     */
 
     'base_url' => env('AUDIT_SDK_BASE_URL'),
 
-    'project_id' => env('AUDIT_SDK_PROJECT_ID'),
+    'environment_id' => env('AUDIT_SDK_ENVIRONMENT_ID'),
 
     /*
     |--------------------------------------------------------------------------
     | Push secret
     |--------------------------------------------------------------------------
     |
-    | The per-project HMAC secret. Every push is signed with it; a leaked URL
-    | alone cannot inject data. Keep this out of source control — set it via the
-    | environment only.
+    | The per-environment HMAC secret. Every push is signed with it; a leaked
+    | URL alone cannot inject data. Keep this out of source control — set it via
+    | the environment only.
     |
     */
 

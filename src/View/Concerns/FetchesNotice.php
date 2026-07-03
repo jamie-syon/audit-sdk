@@ -23,7 +23,7 @@ trait FetchesNotice
     protected function resolveNotice(string $point): array
     {
         $client = app(AuditClient::class);
-        $key = 'audit-sdk:notice:'.$client->projectId().':'.$point;
+        $key = 'audit-sdk:notice:'.$client->environmentId().':'.$point;
         $ttl = (int) config('audit-sdk.notice_ttl', 300);
 
         $fresh = Cache::get($key);
@@ -57,7 +57,7 @@ trait FetchesNotice
     protected function resolveNoticeList(): array
     {
         $client = app(AuditClient::class);
-        $key = 'audit-sdk:notices:'.$client->projectId();
+        $key = 'audit-sdk:notices:'.$client->environmentId();
         $ttl = (int) config('audit-sdk.notice_ttl', 300);
 
         $fresh = Cache::get($key);
@@ -94,7 +94,7 @@ trait FetchesNotice
     protected function resolveController(): ?ControllerDetails
     {
         $client = app(AuditClient::class);
-        $key = 'audit-sdk:controller:'.$client->projectId();
+        $key = 'audit-sdk:controller:'.$client->environmentId();
         $ttl = (int) config('audit-sdk.notice_ttl', 300);
 
         $cached = Cache::get($key);

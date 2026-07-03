@@ -10,7 +10,7 @@ beforeEach(function () {
         ->addActivity(ActivityReport::for('email_marketing')->liaVersion(1)->entriesSinceLast(5));
 });
 
-it('posts a signed push to /ingest/{project} and maps 202 to accepted', function () {
+it('posts a signed push to /ingest/{environment} and maps 202 to accepted', function () {
     Http::fake([
         'platform.test/ingest/*' => Http::response(['status' => 'accepted'], 202),
     ]);
@@ -23,7 +23,7 @@ it('posts a signed push to /ingest/{project} and maps 202 to accepted', function
         $body = $request->body();
         $expectedSig = hash_hmac('sha256', $request->header('X-Timestamp')[0].'.'.$body, 'test-secret-key');
 
-        return $request->url() === 'https://platform.test/ingest/proj_123'
+        return $request->url() === 'https://platform.test/ingest/env_123'
             && $request->method() === 'POST'
             // Signature is over the exact transmitted bytes.
             && $request->header('X-Signature')[0] === $expectedSig
@@ -49,7 +49,7 @@ it('maps 422 to rejected', function () {
         ->and($result->error())->toBe('non_conforming_payload');
 });
 
-it('posts a signed, counts-only log scan to /log-scan/{project}', function () {
+it('posts a signed, counts-only log scan to /log-scan/{environment}', function () {
     Http::fake(['platform.test/log-scan/*' => Http::response(['status' => 'accepted'], 202)]);
 
     $result = Audit::pushLogScan([
@@ -63,7 +63,7 @@ it('posts a signed, counts-only log scan to /log-scan/{project}', function () {
         $body = $request->body();
         $expectedSig = hash_hmac('sha256', $request->header('X-Timestamp')[0].'.'.$body, 'test-secret-key');
 
-        return $request->url() === 'https://platform.test/log-scan/proj_123'
+        return $request->url() === 'https://platform.test/log-scan/env_123'
             && $request->method() === 'POST'
             && $request->header('X-Signature')[0] === $expectedSig
             && str_contains($body, '"type":"email"');

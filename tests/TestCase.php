@@ -15,7 +15,7 @@ abstract class TestCase extends Orchestra
     protected function defineEnvironment($app): void
     {
         $app['config']->set('audit-sdk.base_url', 'https://platform.test');
-        $app['config']->set('audit-sdk.project_id', 'proj_123');
+        $app['config']->set('audit-sdk.environment_id', 'env_123');
         $app['config']->set('audit-sdk.push_secret', 'test-secret-key');
     }
 }

@@ -32,7 +32,7 @@ function fakeNoticesResponse(): array
 }
 
 it('fetches every in-force notice for the project with a signed GET', function () {
-    Http::fake(['platform.test/notices/proj_123' => Http::response(fakeNoticesResponse(), 200)]);
+    Http::fake(['platform.test/notices/env_123' => Http::response(fakeNoticesResponse(), 200)]);
 
     $notices = Audit::notices();
 
@@ -44,7 +44,7 @@ it('fetches every in-force notice for the project with a signed GET', function (
         ->and($notices[1]->summary)->toBe('We email you.')
         ->and($notices[1]->html)->toBe('<h2>What we collect</h2><p>Email notice.</p>');
 
-    Http::assertSent(fn ($request) => $request->hasHeader('X-Signature') && str_contains($request->url(), '/notices/proj_123'));
+    Http::assertSent(fn ($request) => $request->hasHeader('X-Signature') && str_contains($request->url(), '/notices/env_123'));
 });
 
 it('returns an empty array when no notices are in force', function () {

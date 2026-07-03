@@ -63,7 +63,7 @@ it('pushes a counts-only summary to the platform with --push, without leaking va
     Http::assertSent(function ($request) {
         $body = $request->data();
 
-        return str_contains($request->url(), '/log-scan/proj_123')
+        return str_contains($request->url(), '/log-scan/env_123')
             && ($body['findings'][0]['type'] ?? null) === 'email'
             && ! str_contains($request->body(), 'alice@example.com'); // counts/locations only
     });

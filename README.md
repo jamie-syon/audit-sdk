@@ -6,7 +6,7 @@ its processing activities to the platform.
 
 ## How it works
 
-The platform exposes a single per-project endpoint, `POST /ingest/{project}`,
+The platform exposes a single per-environment endpoint, `POST /ingest/{environment}`,
 protected by an HMAC signature and a strict JSON schema. This SDK:
 
 1. Builds a schema-conforming payload through typed builders (so you can't
@@ -42,8 +42,8 @@ php artisan vendor:publish --tag=audit-sdk-config
 
 ```dotenv
 AUDIT_SDK_BASE_URL=https://platform.example.com
-AUDIT_SDK_PROJECT_ID=proj_123
-AUDIT_SDK_PUSH_SECRET=...        # the per-project secret issued by the platform
+AUDIT_SDK_ENVIRONMENT_ID=env_123
+AUDIT_SDK_PUSH_SECRET=...        # the per-environment secret issued by the platform
 ```
 
 ## Usage

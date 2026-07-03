@@ -45,7 +45,7 @@ it('fetches and parses the catalogue with a signed GET over an empty body', func
         $expectedSig = hash_hmac('sha256', $request->header('X-Timestamp')[0].'.', 'test-secret-key');
 
         return $request->method() === 'GET'
-            && $request->url() === 'https://platform.test/catalogue/proj_123'
+            && $request->url() === 'https://platform.test/catalogue/env_123'
             && $request->body() === ''
             && $request->header('X-Signature')[0] === $expectedSig;
     });

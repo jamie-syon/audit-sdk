@@ -17,13 +17,13 @@ use Syon\AuditSdk\Payload\PushPayload;
 use Syon\AuditSdk\Responses\IngestResult;
 
 /**
- * Signs and delivers a push to the platform's per-project ingest endpoint:
+ * Signs and delivers a push to the platform's per-environment ingest endpoint:
  *
- *     POST {base_url}/ingest/{project_id}
+ *     POST {base_url}/ingest/{environment_id}
  *
  * and reads the integration catalogue from its read-side companion:
  *
- *     GET  {base_url}/catalogue/{project_id}
+ *     GET  {base_url}/catalogue/{environment_id}
  *
  * Mirrors the platform's HMAC contract: the signature is over "{timestamp}.{body}",
  * sent as the exact same raw bytes that were signed (the body is empty for the GET).
@@ -32,7 +32,7 @@ class AuditClient
 {
     public function __construct(
         private string $baseUrl,
-        private string $projectId,
+        private string $environmentId,
         private RequestSigner $signer,
         private int $timeout = 10,
         private int $retries = 2,
@@ -62,7 +62,7 @@ class AuditClient
                 // idempotent on the platform; 401/422 are deterministic and are
                 // returned as responses (never thrown), so they are not retried.
                 ->retry(max(1, $this->retries), 200, throw: false)
-                ->post('/ingest/'.$this->projectId);
+                ->post('/ingest/'.$this->environmentId);
         } catch (ConnectionException $e) {
             $this->events?->dispatch(new PushFailed($payload, $e));
 
@@ -86,7 +86,7 @@ class AuditClient
     /**
      * Push a log-scan summary to the platform:
      *
-     *     POST {base_url}/log-scan/{project_id}
+     *     POST {base_url}/log-scan/{environment_id}
      *
      * Counts and locations only — the report carries no matched values, so no
      * personal data leaves the application. Backs central visibility of the
@@ -109,7 +109,7 @@ class AuditClient
                 ])
                 ->withBody($body, 'application/json')
                 ->retry(max(1, $this->retries), 200, throw: false)
-                ->post('/log-scan/'.$this->projectId);
+                ->post('/log-scan/'.$this->environmentId);
         } catch (ConnectionException $e) {
             throw new TransportException(
                 "Could not reach the audit platform at {$this->baseUrl}: {$e->getMessage()}",
@@ -138,7 +138,7 @@ class AuditClient
                     'X-Signature' => $signed['signature'],
                 ])
                 ->retry(max(1, $this->retries), 200, throw: false)
-                ->get('/catalogue/'.$this->projectId);
+                ->get('/catalogue/'.$this->environmentId);
         } catch (ConnectionException $e) {
             throw new TransportException(
                 "Could not reach the audit platform at {$this->baseUrl}: {$e->getMessage()}",
@@ -174,7 +174,7 @@ class AuditClient
                     'X-Signature' => $signed['signature'],
                 ])
                 ->retry(max(1, $this->retries), 200, throw: false)
-                ->get('/notice/'.$this->projectId.'/'.rawurlencode($collectionPoint));
+                ->get('/notice/'.$this->environmentId.'/'.rawurlencode($collectionPoint));
         } catch (ConnectionException $e) {
             throw new TransportException(
                 "Could not reach the audit platform at {$this->baseUrl}: {$e->getMessage()}",
@@ -212,7 +212,7 @@ class AuditClient
                     'X-Signature' => $signed['signature'],
                 ])
                 ->retry(max(1, $this->retries), 200, throw: false)
-                ->get('/notices/'.$this->projectId);
+                ->get('/notices/'.$this->environmentId);
         } catch (ConnectionException $e) {
             throw new TransportException(
                 "Could not reach the audit platform at {$this->baseUrl}: {$e->getMessage()}",
@@ -249,7 +249,7 @@ class AuditClient
                     'X-Signature' => $signed['signature'],
                 ])
                 ->retry(max(1, $this->retries), 200, throw: false)
-                ->get('/notices/'.$this->projectId);
+                ->get('/notices/'.$this->environmentId);
         } catch (ConnectionException $e) {
             throw new TransportException(
                 "Could not reach the audit platform at {$this->baseUrl}: {$e->getMessage()}",
@@ -266,8 +266,8 @@ class AuditClient
         return is_array($controller) ? ControllerDetails::fromArray($controller) : null;
     }
 
-    public function projectId(): string
+    public function environmentId(): string
     {
-        return $this->projectId;
+        return $this->environmentId;
     }
 }

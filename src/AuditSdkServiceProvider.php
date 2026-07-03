@@ -27,7 +27,7 @@ class AuditSdkServiceProvider extends ServiceProvider
 
             return new AuditClient(
                 baseUrl: (string) ($config['base_url'] ?? ''),
-                projectId: (string) ($config['project_id'] ?? ''),
+                environmentId: (string) ($config['environment_id'] ?? ''),
                 signer: new RequestSigner((string) ($config['push_secret'] ?? '')),
                 timeout: (int) ($config['timeout'] ?? 10),
                 retries: (int) ($config['retries'] ?? 2),

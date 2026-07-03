@@ -26,7 +26,7 @@ it('builds the payload from the bound provider and sends it', function () {
 
     expect($code)->toBe(0)
         ->and(Artisan::output())->toContain('Push accepted');
-    Http::assertSent(fn ($request) => str_contains($request->url(), '/ingest/proj_123'));
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/ingest/env_123'));
 });
 
 it('fails clearly when no payload provider is bound', function () {
