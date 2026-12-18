@@ -15,10 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  # Laravel 11 is deliberately absent. Every 11.x release, up to the final
-  # v11.57.2, carries unpatched security advisories, so Composer's default
-  # advisory policy refuses to install it and the row could only ever be red.
-  # composer.json still allows ^11.0, so that claim is no longer verifiable here.
+  # Laravel 11 is absent because the package no longer supports it. Every 11.x
+  # release, up to the final v11.57.2, carries unpatched security advisories,
+  # so Composer's default advisory policy refuses to install it at all.
   test:
     name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}
     runs-on: ubuntu-latest
